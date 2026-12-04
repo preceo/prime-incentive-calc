@@ -251,6 +251,18 @@ details.contracts[open] summary:after{transform:rotate(180deg)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12232E;color:#fff;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99;opacity:0;pointer-events:none;transition:.2s}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
 
+@media(max-width:640px){
+  .team-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .agent-card{padding:12px}
+  .ac-money .amt{font-size:16.5px}
+  .ac-sub{font-size:10px}
+  .ac-hint{font-size:10.5px;padding:7px 8px}
+  .brk-money{flex-wrap:wrap;gap:2px 8px}
+  .brk-top .cur{font-size:11.5px}
+  .ins-head{padding:13px 13px}
+  .ins-total .v{font-size:15px}
+}
+
 @media print{
   .topbar,.segmented,.monthbar button,.agent-tabs,.prevbox,.dropzone{display:none!important}
   body{background:#fff}
