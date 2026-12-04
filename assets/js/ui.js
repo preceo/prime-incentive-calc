@@ -161,7 +161,7 @@
   function renderKpis() {
     var t = state.result.totals;
     var boxes = [
-      { k: '인정 보험료', v: fmt(t.premium), u: '원', s: insCount() + '개사 · 인정 ' + t.eligibleCount + '건 · 제외 ' + t.excluded + '건' + ((t.count - t.eligibleCount - t.excluded) > 0 ? ' · 대상 외 ' + (t.count - t.eligibleCount - t.excluded) + '건' : '') },
+      { k: '인정 보험료', v: fmt(t.premium), u: '원', s: '계약 ' + insCount() + '개사 · 인정 ' + t.eligibleCount + '건 · 제외 ' + t.excluded + '건' + ((t.count - t.eligibleCount - t.excluded) > 0 ? ' · 대상 외 ' + (t.count - t.eligibleCount - t.excluded) + '건' : '') },
       { k: '익월 시상 (확정)', v: fmt(t.first), u: '원', s: '정상 계약 · 초년도 기준', hl: true },
       { k: '2차년 시상 (예상)', v: fmt(t.second), u: '원', s: '13회차 유지 조건', gold: true },
       { k: '합계', v: fmt(t.total), u: '원', s: '익월 + 2차년' }
@@ -643,7 +643,7 @@
       '<summary><span class="ins-dot" style="background:' + rule.color + '"></span>' +
       '<b>' + esc(rule.name) + '</b>' +
       '<span class="rf-rate">' + esc(rateSummary(rule)) + '</span>' +
-      (hasData ? '<span class="rf-have">이번 달 실적 있음</span>' : '') +
+      (hasData ? '<span class="rf-have">이번 달 계약</span>' : '') +
       '</summary><div class="rf-body">' +
       '<div class="src">' + esc(rule.source) + '</div>' +
       '<h4>시상 구조</h4><ul>' + rule.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
@@ -701,7 +701,7 @@
     ['손해보험', '생명보험'].forEach(function (cat) {
       var group = rules.filter(function (r) { return r.category === cat; });
       var withData = group.filter(function (r) { return used[r.id]; }).length;
-      h += '<div class="rule-group"><div class="rg-head">' + cat + ' <span>' + group.length + '개사 · 이번 달 실적 ' + withData + '개사</span></div>' +
+      h += '<div class="rule-group"><div class="rg-head">' + cat + ' <span>' + group.length + '개사 · 이번 달 계약 ' + withData + '개사</span></div>' +
         group.map(function (r) { return insurerCard(r, !!used[r.id]); }).join('') + '</div>';
     });
 
