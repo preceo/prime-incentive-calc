@@ -505,8 +505,8 @@
             if (!br.length) return;
             h += '<div style="font-size:12px;font-weight:800;color:var(--ink-2);margin:10px 0 2px">' + esc(p.name) +
               (per.label ? ' · ' + esc(per.label) : '') + '</div>';
-            h += '<table class="tbl"><tr><th>기준</th>' + br.map(function (b) { return '<th>' + b[0] + '만↑</th>'; }).join('') + '</tr>' +
-              '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1] + '만원</td>'; }).join('') + '</tr></table>';
+            h += '<div style="overflow-x:auto"><table class="tbl"><tr><th>기준</th>' + br.map(function (b) { return '<th>' + b[0] + '만↑</th>'; }).join('') + '</tr>' +
+              '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1] + '만원</td>'; }).join('') + '</tr></table></div>';
           });
         });
       }
