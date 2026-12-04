@@ -38,7 +38,7 @@
         id: 'gadong', type: 'bracket', payout: 'second', name: '건강보험 가동 시상',
         basket: ['건강'], unit: 10000, period: 'month',
         brackets: [[5, 15], [10, 40], [20, 100], [30, 180]],
-        condition: '13회차 유지 시 15차월 지급 · 건강보험(치아5년납·치매기본형·세담기본형 제외)'
+        condition: '13회차 유지 시 15차월 지급 · 건강보험(치아5년납·치매기본형·새담기본형 가동 제외)'
       },
       {
         id: 'tonghap', type: 'bracket', payout: 'second', name: '통합건강 가동 시상',
