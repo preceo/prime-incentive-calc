@@ -111,6 +111,8 @@
       var rate = p.rate || 0;
       var secondRate = p.secondRate || 0;
       var reason = p.exclude || null;
+      var groups = p.groups || [];
+      if (p.groupsByTerm && p.groupsByTerm[c.termYears]) groups = p.groupsByTerm[c.termYears];
 
       if (p.excludeTerm && p.excludeTerm.indexOf(c.termYears) >= 0) {
         reason = p.label + ' ' + c.termYears + '년납은 시상 제외';
@@ -122,15 +124,16 @@
         if (p.secondRateUnder10 !== undefined) secondRate = p.secondRateUnder10;
       }
       if (rate === 0 && !reason) reason = p.label + ' — 공지 시상률 확인 필요';
-      return { kind: p.kind, label: p.label, rate: rate, secondRate: secondRate, groups: p.groups || [], reason: reason };
+      return { kind: p.kind, label: p.label, rate: rate, secondRate: secondRate, groups: groups, cap: p.cap, reason: reason };
     }
     return { kind: '기타', label: '미분류 상품', rate: 0, secondRate: 0, groups: [], reason: '상품 분류 규칙에 없는 상품 — 확인 필요' };
   }
 
   function capFor(rule, c) {
+    /* 상품별 한도(예: KB손해 운전자 10만·치아 7만·온가족든든 5만)가 있으면 우선 적용 */
+    if (c.productCap !== undefined && c.productCap !== null) return c.productCap;
     var cap = rule.cap || {};
-    if (cap.capKinds && cap.capKinds.indexOf(c.kind) >= 0) return cap.default || 0;
-    if (cap.capKinds) return 0;
+    if (cap.capKinds) return cap.capKinds.indexOf(c.kind) >= 0 ? (cap.default || 0) : 0;
     return cap.default || 0;
   }
 
@@ -208,6 +211,7 @@
   }
 
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtMan(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   /* ---------------- evaluate ---------------- */
   function evaluate(contracts, options) {
@@ -227,12 +231,19 @@
 
       if (!/^정상/.test(c.status)) c.reasons.push(c.status + ' — 시상 대상 아님');
       if (c.premium <= 0) c.reasons.push('납입보험료 없음');
+      c.productCap = p.cap;
       if (p.reason) c.reasons.push(p.reason);
       if (c.selfSuspect && excludeSelf) c.reasons.push('본인계약 의심 — 계약자/피보험자 성명이 담당자와 일치(마스킹 기준)');
       var rule = c.insRule;
       if (rule.minTermYears && c.termYears < rule.minTermYears &&
           (rule.minTermExcept || []).indexOf(c.kind) < 0) {
         c.reasons.push('납기 ' + rule.minTermYears + '년 미만 — 시상 제외');
+      }
+      /* 보험료 5만원 이상 1·3·5년납 제외 (메리츠 등) */
+      var etp = rule.excludeTermPremium;
+      if (etp && c.premium >= etp.minPremium && (etp.terms || []).indexOf(c.termYears) >= 0 &&
+          (etp.exceptKinds || []).indexOf(c.kind) < 0) {
+        c.reasons.push('보험료 ' + fmtMan(etp.minPremium) + '원 이상 ' + c.termYears + '년납 — 시상 제외');
       }
 
       c.eligible = c.reasons.length === 0;
@@ -381,7 +392,8 @@
               }
               return;
             }
-            if (row.next && row.gap > 0) {
+            /* 이번 달 그 구간에 계약이 하나도 없으면(0원) ‘더 채우면’ 안내에서 뺀다 */
+            if (row.next && row.gap > 0 && row.premium > 0) {
               block.gaps.push({
                 program: p.name, label: row.label, gap: row.gap,
                 addAmount: row.addAmount, nextThreshold: row.next[0] * row.unit,

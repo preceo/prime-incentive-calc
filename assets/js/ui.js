@@ -12,7 +12,8 @@
     excludeSelf: true,
     prev: {},
     activeAgent: null,
-    tab: 'dash'
+    tab: 'dash',
+    insFilter: {}
   };
 
   var $ = function (s, root) { return (root || document).querySelector(s); };
@@ -203,9 +204,12 @@
       var hint = '';
       if (a.gaps.length) {
         var g = a.gaps[0];
-        hint = '<div class="ac-hint">' + esc(shortIns(g.insurer)) + ' ' + esc(shortProg(g.program)) +
-          ' <b>' + man(g.gap) + '</b> 더 → <b>+' + man(g.addAmount) + '</b>' +
-          (g.pending ? ' <span style="font-weight:600">(조건부)</span>' : '') + '</div>';
+        hint = '<div class="ac-gap">' +
+          '<div class="acg-top"><span class="k">다음 구간까지</span>' +
+          '<span class="v">' + man(g.gap) + ' <small>부족</small></span></div>' +
+          '<div class="acg-sub">' + esc(shortIns(g.insurer)) + ' ' + esc(shortProg(g.program)) + ' ' + esc(g.label || '') +
+          (g.pending ? ' · 조건부' : '') + '</div>' +
+          '<div class="acg-add">달성 시 <b>+' + man(g.addAmount) + '</b></div></div>';
       } else {
         var pend = [];
         Object.keys(a.byInsurer).forEach(function (id) {
@@ -223,6 +227,7 @@
         hint + '</div>';
     }).join('');
     $('#teamGrid').innerHTML = html;
+    renderInsSummary();
     $$('.agent-card').forEach(function (card) {
       card.addEventListener('click', function () {
         state.activeAgent = card.getAttribute('data-agent');
@@ -249,10 +254,51 @@
     return state.result.contracts.filter(function (c) { return c.selfSuspect && c.insRule; }).length;
   }
 
+  /* 보험사별 총괄 정리 — 팀 전체(모든 팀원) 합산 */
+  function renderInsSummary() {
+    var rules = global.PRIME_RULES || [];
+    var rows = [], sum = { count: 0, premium: 0, first: 0, second: 0, total: 0 };
+    rules.forEach(function (rule) {
+      var row = { id: rule.id, name: rule.name, short: rule.short, color: rule.color, count: 0, premium: 0, first: 0, second: 0, total: 0, pending: 0, agents: 0 };
+      state.result.agents.forEach(function (a) {
+        var b = a.byInsurer[rule.id];
+        if (!b) return;
+        row.agents++;
+        row.count += b.contracts.filter(function (c) { return c.eligible; }).length;
+        row.premium += b.premium; row.first += b.first; row.second += b.second;
+        row.pending += b.secondPending || 0;
+      });
+      row.total = row.first + row.second;
+      if (row.agents > 0) rows.push(row);
+    });
+    rows.sort(function (x, y) { return y.total - x.total; });
+    rows.forEach(function (r) {
+      sum.count += r.count; sum.premium += r.premium; sum.first += r.first; sum.second += r.second;
+    });
+    sum.total = sum.first + sum.second;
+
+    var h = '<div class="sumcard">' +
+      '<div class="sc-head"><div><h3>회사별 총괄 정리</h3><div class="sc-sub">팀 전체 합산 · ' + esc(state.month ? monthLabel(state.month) : '') + '</div></div></div>' +
+      '<div class="sc-wrap"><table class="sumtbl"><thead><tr>' +
+      '<th class="l">보험사</th><th>인정 건수</th><th>인정 보험료</th><th>익월(확정)</th><th>2차년(예상)</th><th>합계</th>' +
+      '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td class="l"><span class="ins-dot" style="background:' + r.color + '"></span>' + esc(r.name) + '</td>' +
+          '<td>' + r.count + '건</td><td>' + won(r.premium) + '</td><td>' + won(r.first) + '</td><td>' + won(r.second) + '</td>' +
+          '<td class="b">' + won(r.total) + '</td></tr>';
+      }).join('') +
+      '</tbody><tfoot><tr><td class="l">총합계</td><td>' + sum.count + '건</td><td>' + won(sum.premium) + '</td>' +
+      '<td>' + won(sum.first) + '</td><td>' + won(sum.second) + '</td><td class="b">' + won(sum.total) + '</td></tr></tfoot></table></div>' +
+      '<div class="sc-note">인정 건수·보험료는 계약당 한도를 적용한 값입니다. 2차년은 13회차 유지 조건 예상액이며, KB멤버스·MC Plus처럼 3개월 연속이 필요한 조건부 시상은 합계에서 뺐습니다.</div>' +
+      '</div>';
+    $('#insSummary').innerHTML = h;
+  }
+
   function renderAgentTabs() {
+    /* 팀원들이 함께 보는 화면 — 이름만 표시하고 금액은 넣지 않는다 */
     $('#agentTabs').innerHTML = state.result.agents.map(function (a) {
       return '<button class="agent-tab' + (a.name === state.activeAgent ? ' on' : '') + '" data-agent="' + esc(a.name) + '">' +
-        esc(a.name) + ' <span style="opacity:.65;font-weight:700">' + fmt(a.total) + '</span></button>';
+        esc(a.name) + '</button>';
     }).join('');
     $$('.agent-tab').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -284,12 +330,28 @@
       '</div></div>';
 
     var rules = global.PRIME_RULES || [];
+    var present = rules.filter(function (rule) { return !!a.byInsurer[rule.id]; });
+    var cur = state.insFilter[a.name] || 'all';
+    if (cur !== 'all' && !a.byInsurer[cur]) cur = 'all';
+
+    /* 보험사 선택 목록박스 — 한 화면에 모든 보험사를 길게 펼치지 않는다 */
+    if (present.length > 1) {
+      html += '<div class="ins-filter">' +
+        '<label for="insFilter">보험사 선택</label>' +
+        '<div class="sel-wrap"><select id="insFilter">' +
+        '<option value="all"' + (cur === 'all' ? ' selected' : '') + '>전체 보기</option>' +
+        present.map(function (rule) {
+          return '<option value="' + rule.id + '"' + (cur === rule.id ? ' selected' : '') + '>' + esc(rule.name) + '</option>';
+        }).join('') +
+        '</select></div>' +
+        '</div>';
+    }
+
     var any = false;
-    rules.forEach(function (rule) {
-      var block = a.byInsurer[rule.id];
-      if (!block) return;
+    present.forEach(function (rule) {
+      if (cur !== 'all' && rule.id !== cur) return;
       any = true;
-      html += renderInsurerBlock(a, block);
+      html += renderInsurerBlock(a, a.byInsurer[rule.id]);
     });
 
     if (!any) html += '<div class="card" style="padding:20px"><div class="empty">이 팀원은 4개사(KB손해·메리츠·KB라이프·라이나) 계약이 없습니다.</div></div>';
@@ -309,7 +371,43 @@
         }).join('') + '</div></div>';
     }
     root.innerHTML = html;
+    var sel = $('#insFilter');
+    if (sel) sel.addEventListener('change', function () {
+      state.insFilter[a.name] = sel.value;
+      renderAgentDetail();
+    });
     bindPrevInputs();
+  }
+
+  /* “얼마 더하면 얼마 구간이라 얼마가 부족한지” — 보험사 카드 맨 위 강조 */
+  function renderGapHero(block) {
+    var gaps = (block.gaps || []).slice();
+    if (!gaps.length) return '';
+    var top = gaps[0];
+    var rest = gaps.slice(1, 4);
+    var pct = top.nextThreshold ? Math.min(100, Math.round(top.current / top.nextThreshold * 100)) : 0;
+    var condText = top.pending
+      ? ((top.requiresMonths && top.requiresMonths.length) ? top.requiresMonths.join('·') + ' 연속 달성 필요' : '조건부 시상')
+      : '';
+    var h = '<div class="gap-hero">' +
+      '<div class="gh-kicker">다음 구간까지</div>' +
+      '<div class="gh-amount">' + man(top.gap) + '<small>부족</small>' +
+      (top.pending ? '<span class="gh-tag">조건부</span>' : '') + '</div>' +
+      '<div class="gh-detail">현재 <b>' + man(top.current) + '</b> → <b>' + man(top.nextThreshold) + '</b> 구간 · 달성 시 <b class="add">+' + man(top.addAmount) + '</b> 추가</div>' +
+      '<div class="gh-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="gh-cond">' + esc(shortProg(top.program)) + (top.label ? ' · ' + esc(top.label) : '') +
+      (condText ? ' · ' + esc(condText) : '') + '</div>';
+    if (rest.length) {
+      h += '<div class="gh-list">' + rest.map(function (g) {
+        var c = g.pending ? ((g.requiresMonths && g.requiresMonths.length) ? g.requiresMonths.join('·') + ' 연속' : '조건부') : '';
+        return '<div class="gh-row">' +
+          '<span class="p">' + esc(shortProg(g.program)) + (g.label ? ' · ' + esc(g.label) : '') + '</span>' +
+          '<span class="g">' + man(g.gap) + ' 더</span>' +
+          '<span class="a">+' + man(g.addAmount) + '</span>' +
+          (c ? '<span class="t">' + esc(c) + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    return h + '</div>';
   }
 
   function renderInsurerBlock(a, block) {
@@ -324,6 +422,9 @@
       '<div class="spacer"></div>' +
       '<div class="ins-total"><div class="k">인정 ' + okCnt + '건 · 제외 ' + noCnt + '건</div><div class="v">' + won(block.premium) + '</div></div>' +
       '</div><div class="ins-body">';
+
+    /* 가장 먼저 보이는 자리 — 다음 구간까지 얼마 부족하고 얼마가 더 붙는지 */
+    h += renderGapHero(block);
 
     /* 익월 */
     var fy = block.programs.filter(function (p) { return p.id === 'fy'; })[0];
@@ -544,6 +645,8 @@
 
     h += '<div class="rule-card"><h3>ℹ️ 계산 방식</h3><ul>' +
       '<li>인정 실적 = 계약 중 <b>정상</b>이면서 상품·납기·본인계약 기준을 통과한 계약의 납입보험료(계약당 한도 적용)</li>' +
+      '<li>계약당 한도는 입금보험료 기준입니다 — KB손해 30만원(운전자 10만·치아 7만·온가족든든 5만), 메리츠화재 30만원(운전자 10만·이목구비 10만), 라이나생명 건강보험 30만원, KB라이프는 한도 없음</li>' +
+      '<li>보험료 5만원 이상 1·3·5년납 계약(메리츠화재)과 치아 5년납(라이나생명 가동 구간)처럼 납기로 걸러지는 계약은 제외 사유를 계약 내역에 표시합니다</li>' +
       '<li>익월 시상 = 인정 보험료 × 상품별 시상률 (라이나·KB라이프는 상품별, KB손해·메리츠는 보장성 200%·펫 300%)</li>' +
       '<li>2차년 시상 = 13회차 유지 조건의 구간 합산 시상(1~8일 / 9~15일 / 월간)과 상품별 2차년 시상률의 합</li>' +
       '<li>같은 기간의 <b>가동(주차합산)</b>과 <b>주력보종</b> 시상은 공지상 별개 프로그램이라 각각 계산했습니다(중복 아님)</li>' +

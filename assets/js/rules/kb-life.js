@@ -24,7 +24,7 @@
       { match: '트리플레벨업', kind: '연금', label: '트리플레벨업 연금(보증형)', rate: 350, secondRate: 0, groups: ['보장성'] },
       { match: '100세든든', kind: '연금', label: 'KB 100세든든 연금', rate: 700, rateUnder10: 200, secondRate: 0, groups: ['보장성'] },
       { match: '약속플러스', kind: '종신', label: '약속플러스 종신보험', rate: 300, secondRate: 0, groups: ['보장성'] },
-      { match: '리턴', kind: '종신', label: 'KB리턴 종신보험', rate: 200, rateUnder10: 100, secondRate: 200, secondRateUnder10: 100, groups: ['보장성'] },
+      { match: '리턴', kind: '종신', label: 'KB리턴 종신보험', rate: 200, rateUnder10: 200, secondRate: 200, secondRateUnder10: 100, groups: ['보장성'] },
       { match: '경영인', kind: '정기', label: 'KB경영인정기보험 III', rate: 100, secondRate: 300, groups: ['보장성'] },
       { match: '딱좋은|떡좀은', kind: '건강', label: '딱좋은 건강보험군(무해지)', rate: 350, secondRate: 250, groups: ['보장성', '건강'] },
       { match: '역모기지|라이프파트너|더블업|달러평생|무배당', kind: '종신', label: '역모기지·라이프파트너 종신', rate: 150, secondRate: 150, groups: ['보장성'] },
@@ -64,7 +64,8 @@
     ],
     limits: [
       '건강보험 갱신형 추가 구간·전략담보 특약 시상은 계약별 갱신형 여부/특약 보험료 데이터가 없어 계산하지 않았습니다.',
-      '부본장·지사 시상분은 설계사 개인 몫이 아니므로 제외했습니다.'
+      '부본장·지사 시상분은 설계사 개인 몫이 아니므로 제외했습니다.',
+      '계약당 한도는 공지에 없습니다(설계사 본인계약·GA 계약자 신계약·공지 외 일시납은 제외).'
     ]
   });
 })();

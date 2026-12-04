@@ -136,6 +136,57 @@ input,select{font-family:inherit;font-size:16px}
 .ac-bar i.s{background:#F0B45F}
 .ac-hint{margin-top:10px;font-size:11.5px;color:var(--gold);background:var(--gold-soft);border-radius:9px;padding:8px 10px;line-height:1.45;font-weight:700}
 .ac-hint.todo{color:var(--ink-3);background:#F5F8FB;font-weight:600}
+/* 대시보드 카드 안 ‘다음 구간까지’ 강조 */
+.agent-card .ac-gap{margin-top:10px;background:linear-gradient(180deg,#FFF7E8,#FDF1DC);border:1px solid #F3DDB1;border-radius:11px;padding:9px 10px}
+.acg-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.acg-top .k{font-size:10.5px;font-weight:800;color:#8A5E12}
+.acg-top .v{font-size:14px;font-weight:900;color:#B2690B;letter-spacing:-.02em;white-space:nowrap}
+.acg-top .v small{font-size:10px;font-weight:800}
+.acg-sub{font-size:10.5px;color:#8A5E12;font-weight:700;margin-top:2px;line-height:1.35}
+.acg-add{font-size:11px;color:#6B5328;font-weight:700;margin-top:4px}
+.acg-add b{color:#0B4F63;font-size:12.5px;font-weight:900}
+
+/* ---------- 회사별 총괄 정리 ---------- */
+.sumcard{margin:16px 0 14px;background:#fff;border-radius:16px;border:1px solid rgba(227,233,240,.9);box-shadow:var(--shadow);padding:16px 16px 12px}
+.sc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sc-head h3{font-size:15.5px}
+.sc-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px;font-weight:600}
+.sc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sumtbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
+.sumtbl th,.sumtbl td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumtbl th{font-size:11px;color:var(--ink-3);font-weight:800;border-bottom:1px solid var(--line);background:#FAFCFE}
+.sumtbl th.l,.sumtbl td.l{text-align:left}
+.sumtbl td.l{font-weight:800;color:var(--ink)}
+.sumtbl td.b{font-weight:900}
+.sumtbl tfoot td{background:#F2F8FA;border-bottom:none;font-weight:900;color:var(--brand-deep);padding:11px 8px}
+.sumtbl .ins-dot{margin-right:6px}
+.sc-note{font-size:11px;color:var(--ink-3);line-height:1.55;margin-top:8px}
+
+/* ---------- 팀원별: 보험사 선택 ---------- */
+.ins-filter{display:flex;align-items:center;gap:10px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 13px;box-shadow:var(--shadow)}
+.ins-filter label{font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.ins-filter .sel-wrap{flex:1;position:relative;min-width:0}
+.ins-filter .sel-wrap:after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:11px;pointer-events:none}
+.ins-filter select{width:100%;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:10px;background:#F7FAFC;padding:10px 32px 10px 12px;font-size:14px;font-weight:800;color:var(--brand-deep)}
+
+/* ---------- 보험사 카드 안 ‘다음 구간’ 강조 ---------- */
+.gap-hero{background:linear-gradient(160deg,#FFF6E3,#FBEBCB);border:1px solid #F0D9A9;border-radius:14px;padding:14px 15px;margin:2px 0 16px}
+.gh-kicker{font-size:11px;font-weight:900;color:#8A5E12;letter-spacing:.02em}
+.gh-amount{font-size:26px;font-weight:900;letter-spacing:-.03em;color:#A85F06;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.gh-amount small{font-size:13px;font-weight:800;margin-left:3px;color:#8A5E12}
+.gh-tag{display:inline-block;vertical-align:middle;margin-left:8px;font-size:10.5px;font-weight:800;color:#fff;background:#C08A2C;border-radius:6px;padding:3px 7px;letter-spacing:0}
+.gh-detail{font-size:13px;font-weight:700;color:#6B5328;margin-top:6px;line-height:1.45}
+.gh-detail b{color:#12232E;font-weight:900}
+.gh-detail b.add{color:#0F8A5F;font-size:15px}
+.gh-bar{height:7px;border-radius:99px;background:#F3E4C6;margin-top:9px;overflow:hidden}
+.gh-bar i{display:block;height:100%;background:linear-gradient(90deg,#D89B2B,#F0B45F);border-radius:99px}
+.gh-cond{font-size:11px;color:#8A5E12;font-weight:700;margin-top:7px}
+.gh-list{margin-top:10px;border-top:1px dashed #E8D3A8;padding-top:8px;display:flex;flex-direction:column;gap:5px}
+.gh-row{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#6B5328}
+.gh-row .p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.gh-row .g{font-weight:800;white-space:nowrap}
+.gh-row .a{font-weight:900;color:#0B4F63;white-space:nowrap}
+.gh-row .t{font-size:10px;font-weight:800;color:#8A5E12;background:#F6E4C2;border-radius:5px;padding:1px 5px;white-space:nowrap}
 
 /* ---------- agent detail ---------- */
 .agent-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
@@ -252,6 +303,11 @@ details.contracts[open] summary:after{transform:rotate(180deg)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
 
 @media(max-width:640px){
+  .gh-amount{font-size:23px}
+  .gh-detail{font-size:12px}
+  .sumcard{padding:13px 13px 10px}
+  .sumtbl{font-size:11.5px;min-width:520px}
+  .sumtbl th,.sumtbl td{padding:8px 6px}
   .team-grid{grid-template-columns:repeat(2,1fr);gap:9px}
   .agent-card{padding:12px}
   .ac-money .amt{font-size:16.5px}
