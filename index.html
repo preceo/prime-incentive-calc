@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E7490">
 <title>프라임에셋 시책 계산기</title>
-<meta name="description" content="계약조회 엑셀을 올리면 KB손해·메리츠화재·KB라이프·라이나생명 시책을 브라우저에서 바로 계산합니다.">
-<link rel="stylesheet" href="assets/css/app.css?v=20261204n">
+<meta name="description" content="계약조회 엑셀을 올리면 31개 보험사 시책을 브라우저에서 바로 계산합니다.">
+<link rel="stylesheet" href="assets/css/app.css?v=20261204p">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -25,9 +25,9 @@
 <!-- ============ 업로드 화면 ============ -->
 <main id="screen-upload" class="wrap">
   <div class="hero">
-    <div class="hero-badge">2026년 11월 시책 · 4개사 1차 테스트</div>
+    <div class="hero-badge">2026년 11월 시책 · 전 보험사(31개사)</div>
     <h1>계약조회 엑셀만 올리면<br>팀원별 시책이 바로 계산됩니다</h1>
-    <p>KB손해 · 메리츠화재 · KB라이프 · 라이나생명<br>인정 실적부터 “얼마 더 채우면 얼마”까지 한 번에.</p>
+    <p>KB손해·삼성화재·DB손해·현대해상·메리츠부터<br>생명보험 19개사까지, 인정 실적부터 “얼마 더 채우면 얼마”까지 한 번에.</p>
   </div>
 
   <div class="card upload-card">
@@ -101,15 +101,42 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="assets/js/vendor/cfb.min.js?v=20261204n"></script>
-<script src="assets/js/vendor/crypto-js.min.js?v=20261204n"></script>
-<script src="assets/js/vendor/xlsx.full.min.js?v=20261204n"></script>
-<script src="assets/js/rules/kb-sonhae.js?v=20261204n"></script>
-<script src="assets/js/rules/meritz.js?v=20261204n"></script>
-<script src="assets/js/rules/kb-life.js?v=20261204n"></script>
-<script src="assets/js/rules/lina-life.js?v=20261204n"></script>
-<script src="assets/js/engine.js?v=20261204n"></script>
-<script src="assets/js/crypto.js?v=20261204n"></script>
-<script src="assets/js/ui.js?v=20261204n"></script>
+<script src="assets/js/vendor/cfb.min.js?v=20261204p"></script>
+<script src="assets/js/vendor/crypto-js.min.js?v=20261204p"></script>
+<script src="assets/js/vendor/xlsx.full.min.js?v=20261204p"></script>
+<script src="assets/js/rules/kb-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/samsung-fire.js?v=20261204p"></script>
+<script src="assets/js/rules/db-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/hyundai.js?v=20261204p"></script>
+<script src="assets/js/rules/meritz.js?v=20261204p"></script>
+<script src="assets/js/rules/hanwha-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/lotte-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/heungkuk-fire.js?v=20261204p"></script>
+<script src="assets/js/rules/nh-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/hana-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/lina-sonhae.js?v=20261204p"></script>
+<script src="assets/js/rules/aig.js?v=20261204p"></script>
+<script src="assets/js/rules/kb-life.js?v=20261204p"></script>
+<script src="assets/js/rules/lina-life.js?v=20261204p"></script>
+<script src="assets/js/rules/shinhan-life.js?v=20261204p"></script>
+<script src="assets/js/rules/samsung-life.js?v=20261204p"></script>
+<script src="assets/js/rules/nh-life.js?v=20261204p"></script>
+<script src="assets/js/rules/heungkuk-life.js?v=20261204p"></script>
+<script src="assets/js/rules/tongyang-life.js?v=20261204p"></script>
+<script src="assets/js/rules/hanwha-life.js?v=20261204p"></script>
+<script src="assets/js/rules/db-life.js?v=20261204p"></script>
+<script src="assets/js/rules/hana-life.js?v=20261204p"></script>
+<script src="assets/js/rules/ibk-pension.js?v=20261204p"></script>
+<script src="assets/js/rules/abl-life.js?v=20261204p"></script>
+<script src="assets/js/rules/miraeasset-life.js?v=20261204p"></script>
+<script src="assets/js/rules/metlife.js?v=20261204p"></script>
+<script src="assets/js/rules/kdb-life.js?v=20261204p"></script>
+<script src="assets/js/rules/kyobo-life.js?v=20261204p"></script>
+<script src="assets/js/rules/im-life.js?v=20261204p"></script>
+<script src="assets/js/rules/chubb-life.js?v=20261204p"></script>
+<script src="assets/js/rules/aia-life.js?v=20261204p"></script>
+<script src="assets/js/engine.js?v=20261204p"></script>
+<script src="assets/js/crypto.js?v=20261204p"></script>
+<script src="assets/js/ui.js?v=20261204p"></script>
 </body>
 </html>

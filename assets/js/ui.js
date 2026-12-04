@@ -161,7 +161,7 @@
   function renderKpis() {
     var t = state.result.totals;
     var boxes = [
-      { k: '4개사 인정 보험료', v: fmt(t.premium), u: '원', s: '인정 ' + t.eligibleCount + '건 · 제외 ' + t.excluded + '건 · 대상 외 ' + (t.count - t.eligibleCount - t.excluded) + '건' },
+      { k: '인정 보험료', v: fmt(t.premium), u: '원', s: insCount() + '개사 · 인정 ' + t.eligibleCount + '건 · 제외 ' + t.excluded + '건' + ((t.count - t.eligibleCount - t.excluded) > 0 ? ' · 대상 외 ' + (t.count - t.eligibleCount - t.excluded) + '건' : '') },
       { k: '익월 시상 (확정)', v: fmt(t.first), u: '원', s: '정상 계약 · 초년도 기준', hl: true },
       { k: '2차년 시상 (예상)', v: fmt(t.second), u: '원', s: '13회차 유지 조건', gold: true },
       { k: '합계', v: fmt(t.total), u: '원', s: '익월 + 2차년' }
@@ -254,6 +254,13 @@
     return state.result.contracts.filter(function (c) { return c.selfSuspect && c.insRule; }).length;
   }
 
+  /* 이번 달 계약이 있는 보험사 수 */
+  function insCount() {
+    return (global.PRIME_RULES || []).filter(function (r) {
+      return state.result.agents.some(function (a) { return !!a.byInsurer[r.id]; });
+    }).length;
+  }
+
   /* 보험사별 총괄 정리 — 팀 전체(모든 팀원) 합산 */
   function renderInsSummary() {
     var rules = global.PRIME_RULES || [];
@@ -269,13 +276,28 @@
         row.pending += b.secondPending || 0;
       });
       row.total = row.first + row.second;
-      if (row.agents > 0) rows.push(row);
+      /* 인정 건이 있거나 금액이 잡힌 회사만 표로 올린다 */
+      if (row.agents > 0 && (row.count > 0 || row.total > 0)) rows.push(row);
     });
     rows.sort(function (x, y) { return y.total - x.total; });
     rows.forEach(function (r) {
       sum.count += r.count; sum.premium += r.premium; sum.first += r.first; sum.second += r.second;
     });
     sum.total = sum.first + sum.second;
+
+    /* 이번 달 실적이 0건인 회사는 표를 늘리지 않고 한 줄로 정리한다 */
+    var used = {};
+    rows.forEach(function (r) { used[r.id] = 1; });
+    var exNames = rules.filter(function (rule) {
+      return !used[rule.id] && state.result.agents.some(function (a) { return !!a.byInsurer[rule.id]; });
+    }).map(function (rule) {
+      var n = 0;
+      state.result.agents.forEach(function (a) { if (a.byInsurer[rule.id]) n += a.byInsurer[rule.id].contracts.length; });
+      return rule.short + ' ' + n + '건';
+    });
+    var zero = rules.filter(function (rule) {
+      return !used[rule.id] && !state.result.agents.some(function (a) { return !!a.byInsurer[rule.id]; });
+    }).map(function (rule) { return rule.short || rule.name; });
 
     var h = '<div class="sumcard">' +
       '<div class="sc-head"><div><h3>회사별 총괄 정리</h3><div class="sc-sub">팀 전체 합산 · ' + esc(state.month ? monthLabel(state.month) : '') + '</div></div></div>' +
@@ -289,7 +311,9 @@
       }).join('') +
       '</tbody><tfoot><tr><td class="l">총합계</td><td>' + sum.count + '건</td><td>' + won(sum.premium) + '</td>' +
       '<td>' + won(sum.first) + '</td><td>' + won(sum.second) + '</td><td class="b">' + won(sum.total) + '</td></tr></tfoot></table></div>' +
-      '<div class="sc-note">인정 건수·보험료는 계약당 한도를 적용한 값입니다. 2차년은 13회차 유지 조건 예상액이며, KB멤버스·MC Plus처럼 3개월 연속이 필요한 조건부 시상은 합계에서 뺐습니다.</div>' +
+      (exNames.length ? '<div class="sc-zero"><b>계약은 있으나 전부 제외 · ' + exNames.length + '개사</b><span>' + esc(exNames.join(' · ')) + ' — 본인계약·철회 등으로 인정 실적이 0입니다</span></div>' : '') +
+      (zero.length ? '<div class="sc-zero"><b>이번 달 계약 없음 · ' + zero.length + '개사</b><span>' + esc(zero.join(' · ')) + '</span></div>' : '') +
+      '<div class="sc-note">실적이 있는 ' + rows.length + '개사만 표시합니다. 인정 건수·보험료는 계약당 한도를 적용한 값입니다. 2차년은 13회차 유지 조건 예상액이며, KB멤버스·MC Plus처럼 3개월 연속이 필요한 조건부 시상은 합계에서 뺐습니다.</div>' +
       '</div>';
     $('#insSummary').innerHTML = h;
   }
@@ -354,7 +378,7 @@
       html += renderInsurerBlock(a, a.byInsurer[rule.id]);
     });
 
-    if (!any) html += '<div class="card" style="padding:20px"><div class="empty">이 팀원은 4개사(KB손해·메리츠·KB라이프·라이나) 계약이 없습니다.</div></div>';
+    if (!any) html += '<div class="card" style="padding:20px"><div class="empty">이 팀원은 등록된 보험사 계약이 없습니다.</div></div>';
 
     var unsup = a.contracts.filter(function (c) { return c.unsupported; });
     if (unsup.length) {
@@ -364,8 +388,8 @@
         byIns[c.insurerName].n++;
         byIns[c.insurerName].p += c.premium;
       });
-      html += '<div class="unsupported"><h4>4개사 외 보험사 계약 ' + unsup.length + '건</h4>' +
-        '<p>1차 테스트 범위(4개사) 밖이라 시책을 계산하지 않았습니다. 룰을 추가하면 바로 계산됩니다.</p><div class="uns-tags">' +
+      html += '<div class="unsupported"><h4>규칙이 없는 보험사 계약 ' + unsup.length + '건</h4>' +
+        '<p>시상공지에 규칙을 넣지 못한 보험사라 시책을 계산하지 않았습니다. 룰을 추가하면 바로 계산됩니다.</p><div class="uns-tags">' +
         Object.keys(byIns).map(function (k) {
           return '<span>' + esc(k) + ' ' + byIns[k].n + '건 · ' + won(byIns[k].p) + '</span>';
         }).join('') + '</div></div>';
@@ -606,7 +630,55 @@
     '환수: 상생시상 13회차(15차월, NH손해 16차월) 미유지 시 전액 환수 · 미유지 시 회차별 환수율 적용(1회차 100% → 24회차 10%)'
   ];
 
+  /* 익월 시상률 요약 (목록에서 한눈에 보이도록) */
+  function rateSummary(rule) {
+    var rs = (rule.products || []).map(function (p) { return Number(p.rate) || 0; }).filter(function (r) { return r > 0; });
+    if (!rs.length) return '익월 시상률 미기재';
+    var mn = Math.min.apply(null, rs), mx = Math.max.apply(null, rs);
+    return mn === mx ? '익월 ' + mn + '%' : '익월 ' + mn + '~' + mx + '%';
+  }
+
+  function insurerCard(rule, hasData) {
+    var h = '<details class="rule-card ins-rule" data-ins="' + rule.id + '">' +
+      '<summary><span class="ins-dot" style="background:' + rule.color + '"></span>' +
+      '<b>' + esc(rule.name) + '</b>' +
+      '<span class="rf-rate">' + esc(rateSummary(rule)) + '</span>' +
+      (hasData ? '<span class="rf-have">이번 달 실적 있음</span>' : '') +
+      '</summary><div class="rf-body">' +
+      '<div class="src">' + esc(rule.source) + '</div>' +
+      '<h4>시상 구조</h4><ul>' + rule.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+
+    /* 구간표 */
+    var tables = rule.programs.filter(function (p) { return p.type === 'bracket'; });
+    if (tables.length) {
+      h += '<h4>구간표</h4>';
+      tables.forEach(function (p) {
+        var periods = p.periods || [{ label: p.period === 'month' ? '월간' : '연속가동', brackets: p.brackets }];
+        periods.forEach(function (per) {
+          var br = per.brackets || [];
+          if (!br.length) return;
+          h += '<div style="font-size:12px;font-weight:800;color:var(--ink-2);margin:10px 0 2px">' + esc(p.name) +
+            (per.label ? ' · ' + esc(per.label) : '') + '</div>';
+          h += '<div style="overflow-x:auto"><table class="tbl"><tr><th>기준</th>' + br.map(function (b) { return '<th>' + b[0] + '만↑</th>'; }).join('') + '</tr>' +
+            '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1].toLocaleString('ko-KR') + '만원</td>'; }).join('') + '</tr></table></div>';
+        });
+      });
+    }
+
+    h += '<h4>실적 제외 기준</h4><ul>' + rule.exclusions.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    if (rule.cap && rule.cap.note) h += '<h4>계약당 한도</h4><p style="font-size:12.5px;color:var(--ink-2)">' + esc(rule.cap.note) + '</p>';
+    h += '<div class="caveat"><b>이 계산기의 한계</b><br>' + rule.limits.map(function (x) { return '· ' + esc(x); }).join('<br>') + '</div>';
+    h += '</div></details>';
+    return h;
+  }
+
   function renderRules() {
+    var rules = global.PRIME_RULES || [];
+    var used = {};
+    (state.result ? state.result.agents : []).forEach(function (a) {
+      Object.keys(a.byInsurer).forEach(function (id) { used[id] = 1; });
+    });
+
     var h = '';
     h += '<div class="rule-card"><h3>📌 공통 유의사항</h3><div class="src">2026년 11월 시상공지 p.2</div><ul>' +
       COMMON_NOTES.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
@@ -615,47 +687,58 @@
       COMMON_SONHAE.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
       '<div class="caveat">이 계산기는 <b>말단 설계사(팀원) 개인 몫</b>만 계산합니다. 본부장·지사장·부본장 몫과 관리자 시상은 별도입니다.</div></div>';
 
-    (global.PRIME_RULES || []).forEach(function (rule) {
-      h += '<div class="rule-card"><h3><span class="ins-dot" style="background:' + rule.color + '"></span>' + esc(rule.name) + '</h3>' +
-        '<div class="src">' + esc(rule.source) + '</div>' +
-        '<h4>시상 구조</h4><ul>' + rule.rules.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    /* 회사 목록 — 31개사라 기본은 접어 두고, 회사를 고르면 그 회사만 펼친다 */
+    h += '<div class="rule-filter">' +
+      '<label for="ruleIns">보험사별 기준</label>' +
+      '<div class="sel-wrap"><select id="ruleIns">' +
+      '<option value="all">전체 보험사 (' + rules.length + ')</option>' +
+      rules.map(function (r) {
+        return '<option value="' + r.id + '">' + esc(r.category) + ' · ' + esc(r.name) + (used[r.id] ? ' ✓' : '') + '</option>';
+      }).join('') +
+      '</select></div>' +
+      '<button class="btn-ghost" id="ruleToggle" type="button">전체 펼치기</button></div>';
 
-      /* 구간표 */
-      var tables = rule.programs.filter(function (p) { return p.type === 'bracket'; });
-      if (tables.length) {
-        h += '<h4>구간표</h4>';
-        tables.forEach(function (p) {
-          var periods = p.periods || [{ label: p.period === 'month' ? '월간' : '연속가동', brackets: p.brackets }];
-          periods.forEach(function (per) {
-            var br = per.brackets || [];
-            if (!br.length) return;
-            h += '<div style="font-size:12px;font-weight:800;color:var(--ink-2);margin:10px 0 2px">' + esc(p.name) +
-              (per.label ? ' · ' + esc(per.label) : '') + '</div>';
-            h += '<div style="overflow-x:auto"><table class="tbl"><tr><th>기준</th>' + br.map(function (b) { return '<th>' + b[0] + '만↑</th>'; }).join('') + '</tr>' +
-              '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1].toLocaleString('ko-KR') + '만원</td>'; }).join('') + '</tr></table></div>';
-          });
-        });
-      }
-
-      h += '<h4>실적 제외 기준</h4><ul>' + rule.exclusions.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
-      if (rule.cap && rule.cap.note) h += '<h4>계약당 한도</h4><p style="font-size:12.5px;color:var(--ink-2)">' + esc(rule.cap.note) + '</p>';
-      h += '<div class="caveat"><b>이 계산기의 한계</b><br>' + rule.limits.map(function (x) { return '· ' + esc(x); }).join('<br>') + '</div>';
-      h += '</div>';
+    ['손해보험', '생명보험'].forEach(function (cat) {
+      var group = rules.filter(function (r) { return r.category === cat; });
+      var withData = group.filter(function (r) { return used[r.id]; }).length;
+      h += '<div class="rule-group"><div class="rg-head">' + cat + ' <span>' + group.length + '개사 · 이번 달 실적 ' + withData + '개사</span></div>' +
+        group.map(function (r) { return insurerCard(r, !!used[r.id]); }).join('') + '</div>';
     });
 
-    h += '<div class="rule-card"><h3>ℹ️ 계산 방식</h3><ul>' +
+    h += '<div class="rule-card"><h3>🧮 계산 방식</h3><ul>' +
       '<li>인정 실적 = 계약 중 <b>정상</b>이면서 상품·납기·본인계약 기준을 통과한 계약의 납입보험료(계약당 한도 적용)</li>' +
-      '<li>계약당 한도는 입금보험료 기준입니다 — KB손해 30만원(운전자 10만·치아 7만·온가족든든 5만), 메리츠화재 30만원(운전자 10만·이목구비 10만), 라이나생명 건강보험 30만원, KB라이프는 한도 없음</li>' +
-      '<li>보험료 5만원 이상 1·3·5년납 계약(메리츠화재)과 치아 5년납(라이나생명 가동 구간)처럼 납기로 걸러지는 계약은 제외 사유를 계약 내역에 표시합니다</li>' +
-      '<li>익월 시상 = 인정 보험료 × 상품별 시상률 (라이나·KB라이프는 상품별, KB손해·메리츠는 보장성 200%·펫 300%)</li>' +
-      '<li>2차년 시상 = 13회차 유지 조건의 구간 합산 시상(1~8일 / 9~15일 / 월간)과 상품별 2차년 시상률의 합</li>' +
+      '<li>계약당 한도는 회사별 공지 기준입니다 — KB손해 30만원(운전자 10만·치아 7만·온가족든든 5만), 삼성화재 30만원(치아 10만), 롯데손해 25만원, 라이나손해·AIG 20만원, 그 외 손해보험사 30만원</li>' +
+      '<li>익월 시상 = 인정 보험료 × 상품별 초년도 시상률 (생명보험사는 상품·납기별 시상률, AIG·흥국생명 등은 2차년도 정률)</li>' +
+      '<li>2차년 시상 = 13회차 유지 조건의 구간 합산 시상(1~8일 / 9~15일 / 16~22일 / 23~30일)과 상품별 2차년 시상률의 합</li>' +
       '<li>같은 기간의 <b>가동(주차합산)</b>과 <b>주력보종</b> 시상은 공지상 별개 프로그램이라 각각 계산했습니다(중복 아님)</li>' +
-      '<li>1~8일·9~15일 구간은 <b>계약일자</b> 기준이며, 16일 이후 계약은 주차 구간 시상에 포함되지 않습니다</li>' +
+      '<li>구간은 <b>계약일자</b> 기준이며, 각 회사가 정한 주차(1~8·9~15·16~22·23~30일) 밖 계약은 해당 주차 시상에 포함되지 않습니다</li>' +
+      '<li>KB손해 <b>온가족든든 가정종합보험</b>은 재물이 아니라 보장성 인보험으로 인정했습니다(익월 200%·계약당 5만원 한도)</li>' +
       '<li>본인계약 의심 = 계약자·피보험자 마스킹 이름이 담당자 이름과 같은 형태(예: 부*형 ↔ 부계형)</li>' +
       '<li>시상공지 PDF 원문은 사내 자료라 저장소에 올리지 않았고, 계산에 필요한 표만 규칙 파일로 옮겨 담았습니다</li>' +
       '</ul></div>';
 
     $('#rulesBody').innerHTML = h;
+
+    var sel = $('#ruleIns'), tog = $('#ruleToggle');
+    if (sel) sel.addEventListener('change', function () {
+      var v = sel.value;
+      $$('.ins-rule').forEach(function (d) {
+        var on = (v === 'all') || (d.getAttribute('data-ins') === v);
+        d.style.display = on ? '' : 'none';
+        d.open = (v !== 'all' && on);
+        if (v === 'all') d.open = false;
+      });
+      $$('.rule-group').forEach(function (g) {
+        var anyOn = $$('.ins-rule', g).some(function (d) { return d.style.display !== 'none'; });
+        g.style.display = anyOn ? '' : 'none';
+      });
+      if (tog) tog.textContent = '전체 펼치기';
+    });
+    if (tog) tog.addEventListener('click', function () {
+      var open = tog.textContent.indexOf('펼치기') >= 0;
+      $$('.ins-rule').forEach(function (d) { if (d.style.display !== 'none') d.open = open; });
+      tog.textContent = open ? '전체 접기' : '전체 펼치기';
+    });
   }
 
   /* ---------- dev tab ---------- */
@@ -691,7 +774,7 @@
       '<p>보험사 규칙은 <code>assets/js/rules/*.js</code> 파일 하나에 <b>데이터만</b> 담겨 있습니다. 계산 엔진(<code>engine.js</code>)은 모든 보험사에 공통이라, 새 보험사는 파일 하나를 복사해 값만 바꾸면 됩니다.</p>' +
       '<pre>{\n  id: \'samsung-fire\',\n  name: \'삼성화재\',\n  products: [ { match: \'펫|냥냥\', label: \'펫보험\', rate: 300, kind: \'펫\' } ],\n  programs: [\n    { id:\'fy\', type:\'rate\', payout:\'first\', name:\'익월 시상\' },\n    { id:\'gadong\', type:\'bracket\', payout:\'second\', basket:[\'보장성\'],\n      periods:[{ key:\'1-8\', label:\'1~8일\', brackets:[[10,20],[20,40]] }] }\n  ]\n}</pre>' +
       '<p><b>추가 순서</b> · ① <code>rules/</code>에 파일 복사 → 값 수정 ② <code>index.html</code>에 <code>&lt;script&gt;</code> 한 줄 추가 ③ 커밋·배포. 시상공지 PDF에서 표만 읽어 옮기면 됩니다.</p>' +
-      '<p><b>지원 형식</b> · <code>type:\'rate\'</code>(시상률 곱셈), <code>type:\'bracket\'</code>(구간 합산), <code>periods</code>(1~8일/9~15일), <code>prevMonth</code>(전월 연속가동), <code>requiresMonths</code>(3개월 연속 조건부), <code>cap</code>(계약당 한도), <code>excludeTerm</code>(특정 납기 제외), <code>rateUnder10</code>(10년 미만 별도 시율), <code>cap</code>(상품별 계약당 한도), <code>groupsByTerm</code>(납기별 실적 구간 제외), <code>excludeTermPremium</code>(보험료·납기 조건 제외).</p>' +
+      '<p><b>지원 형식</b> · <code>type:\'rate\'</code>(시상률 곱셈), <code>type:\'bracket\'</code>(구간 합산), <code>periods</code>(1~8일/9~15일/16~22일/23~30일 및 <code>minDay·maxDay</code>), <code>prevMonth</code>(전월 연속가동), <code>requiresMonths</code>(3개월 연속 조건부), <code>cap</code>(계약당 한도), <code>excludeTerm</code>(특정 납기 제외), <code>rateUnder10·rateByTerm·rateByMinTerm</code>(납기별 시상률), <code>dayRange</code>(계약일자 구간별 시상률), <code>excludeSingle</code>(일시납 제외), <code>aliases</code>(엑셀 회사명 매칭), <code>groupsByTerm</code>(납기별 실적 구간 제외), <code>excludeTermPremium</code>(보험료·납기 조건 제외).</p>' +
       '</div>';
 
     h += '<div class="rule-card"><h3>📤 이번 계산 결과 JSON</h3><p style="font-size:12px;color:var(--ink-3);margin:6px 0 10px">다른 프로그램에서 재확인하거나 보관할 때 사용하세요. 계약자·피보험자 이름은 포함되지 않습니다.</p>' +
@@ -704,10 +787,10 @@
       '<p>화면·JSON에는 이름이 <b>마스킹된 상태(예: 정*경)</b>로만 남고, 계약자·피보험자 이름은 결과 JSON에 담지 않습니다.</p></div>';
 
     h += '<div class="rule-card doc"><h3>⚠️ 한계</h3><ul>' +
-      '<li>1차 테스트 4개사(KB손해·메리츠화재·KB라이프·라이나생명)만 계산합니다. 나머지 보험사는 목록에만 표시됩니다.</li>' +
+      '<li>시상공지 2026년 11월호에 실린 31개 보험사(손해 12 · 생명 19)를 모두 반영했습니다.</li>' +
       '<li>자동차보험·장기재물·단체보험 시상, 부본장 타겟 시상, 관리자 시상은 별도 트랙이라 계산하지 않습니다.</li>' +
-      '<li>연속가동(KB손해·메리츠 10월 19~31일, 라이나 10월)은 10월 실적을 입력해야 계산됩니다.</li>' +
-      '<li>KB멤버스·MC Plus는 10·12월 실적이 필요해 조건부로만 표시합니다.</li>' +
+      '<li>연속가동·브릿지 시상(10월 실적 기준)은 팀원별 카드에서 10월 실적을 만원 단위로 입력해야 계산됩니다.</li>' +
+      '<li>KB멤버스·MC Plus·한화멤버십·NH멤버스·하나하트·Prestige·하이클래스 등 3개월 연속 조건부 시상은 조건부로만 표시합니다.</li>' +
       '<li>최종 지급액은 본사 확정 기준이며, 이 계산기는 참고용입니다.</li>' +
       '</ul></div>';
 

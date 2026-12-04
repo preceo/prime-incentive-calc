@@ -5,12 +5,17 @@
 (function (global) {
   'use strict';
 
+  /* 회사명 별칭은 각 규칙 파일의 aliases 에 들어 있습니다. 여기에는 예전 규칙 파일 호환용만 남깁니다. */
   var ALIASES = {
-    'kb-sonhae': ['KB손해', 'KB손해보험', 'KB손보'],
-    'meritz': ['메리츠화재', '메리츠', '메리츠화재해상보험'],
-    'kb-life': ['KB라이프', 'KB라이프생명', 'KB생명'],
-    'lina-life': ['라이나생명', '라이나']
+    'kb-sonhae': ['KB손해보험', 'KB손보'],
+    'meritz': ['메리츠', '메리츠화재해상보험'],
+    'kb-life': ['KB라이프생명', 'KB생명'],
+    'lina-life': ['라이나']
   };
+
+  function aliasesOf(r) {
+    return (r.aliases || []).concat(ALIASES[r.id] || []);
+  }
 
   var HEADER_MAP = {
     'no': ['no', '연번', '번호'],
@@ -84,15 +89,15 @@
     var rules = global.PRIME_RULES || [];
     for (var i = 0; i < rules.length; i++) {
       var r = rules[i];
-      var names = (ALIASES[r.id] || []).concat([r.name, r.short]);
+      var names = aliasesOf(r).concat([r.name, r.short]);
       for (var j = 0; j < names.length; j++) {
-        if (s === norm(names[j])) return r;
+        if (names[j] && s === norm(names[j])) return r;
       }
     }
     // 부분 일치 보조
     for (var k = 0; k < rules.length; k++) {
       var rr = rules[k];
-      var nn = (ALIASES[rr.id] || []).concat([rr.name]);
+      var nn = aliasesOf(rr).concat([rr.name]);
       for (var q = 0; q < nn.length; q++) {
         if (norm(nn[q]) && s.indexOf(norm(nn[q])) === 0) return rr;
       }
@@ -107,6 +112,8 @@
       var re;
       try { re = new RegExp(p.match, 'i'); } catch (e) { continue; }
       if (!re.test(c.product || '')) continue;
+      /* 계약일자 구간별로 시상률이 다른 상품(예: 삼성생명 더행복종신 1~15일/16~30일) */
+      if (p.dayRange && (c.day < p.dayRange[0] || c.day > p.dayRange[1])) continue;
 
       var rate = p.rate || 0;
       var secondRate = p.secondRate || 0;
@@ -119,6 +126,8 @@
       }
       if (p.rateByTerm && p.rateByTerm[c.termYears] !== undefined) rate = p.rateByTerm[c.termYears];
       if (p.secondRateByTerm && p.secondRateByTerm[c.termYears] !== undefined) secondRate = p.secondRateByTerm[c.termYears];
+      if (p.rateByMinTerm) { for (var mt = 0; mt < p.rateByMinTerm.length; mt++) { if (c.termYears >= p.rateByMinTerm[mt][0]) { rate = p.rateByMinTerm[mt][1]; break; } } }
+      if (p.secondRateByMinTerm) { for (var st = 0; st < p.secondRateByMinTerm.length; st++) { if (c.termYears >= p.secondRateByMinTerm[st][0]) { secondRate = p.secondRateByMinTerm[st][1]; break; } } }
       if (c.termYears < 10) {
         if (p.rateUnder10 !== undefined) rate = p.rateUnder10;
         if (p.secondRateUnder10 !== undefined) secondRate = p.secondRateUnder10;
@@ -187,6 +196,7 @@
         status: String(get('status') || '').trim() || '정상',
         termYears: term.years,
         termRaw: term.raw,
+        single: term.single === 'single',
         premium: toNumber(get('premium')),
         contractor: String(get('contractor') || '').trim(),
         insured: String(get('insured') || '').trim(),
@@ -196,7 +206,7 @@
         eligible: false,
         countedPremium: 0
       };
-      c.bucket = c.day === 0 ? 'none' : (c.day <= 8 ? '1-8' : c.day <= 15 ? '9-15' : '16+');
+      c.bucket = c.day === 0 ? 'none' : (c.day <= 8 ? '1-8' : c.day <= 15 ? '9-15' : c.day <= 22 ? '16-22' : '23-30');
       c.selfSuspect = selfSuspect(c.agent, c.contractor) || selfSuspect(c.agent, c.insured);
       contracts.push(c);
 
@@ -231,6 +241,9 @@
 
       if (!/^정상/.test(c.status)) c.reasons.push(c.status + ' — 시상 대상 아님');
       if (c.premium <= 0) c.reasons.push('납입보험료 없음');
+      if (c.single && rule.excludeSingle && (rule.excludeSingleExcept || []).indexOf(c.kind) < 0) {
+        c.reasons.push('일시납 계약 — 시상 제외');
+      }
       c.productCap = p.cap;
       if (p.reason) c.reasons.push(p.reason);
       if (c.selfSuspect && excludeSelf) c.reasons.push('본인계약 의심 — 계약자/피보험자 성명이 담당자와 일치(마스킹 기준)');
@@ -347,7 +360,9 @@
 
             block.contracts.forEach(function (c) {
               if (!c.eligible || !inBasket(c)) return;
-              if (period.key === 'month' || c.bucket === period.key) value += c.countedPremium;
+              if (period.key === 'month') value += c.countedPremium;
+              else if (period.minDay) { if (c.day >= period.minDay && c.day <= (period.maxDay || 31)) value += c.countedPremium; }
+              else if (c.bucket === period.key) value += c.countedPremium;
             });
             var brackets = period.brackets || prog.brackets || [];
             var unit = prog.unit || 10000;

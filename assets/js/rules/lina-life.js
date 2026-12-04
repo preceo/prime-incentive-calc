@@ -11,6 +11,7 @@
     short: '라이나',
     category: '생명보험',
     color: '#2E7D6B',
+    aliases: ['라이나생명', '라이나'],
     source: '2026년 11월 라이나생명 연동 시책 (공지 p.65~66)',
 
     cap: { default: 300000, note: '건강보험은 30만원 초과분 30만원 한도 인정', capKinds: ['건강', '통합건강'] },
@@ -26,6 +27,8 @@
       { match: '치아', kind: '건강', label: '건강보험(치아)', rate: 250, secondRate: 0, groups: ['건강'], groupsByTerm: { 5: [] } },
       { match: '건강보험|건강플러스', kind: '건강', label: '건강보험', rate: 250, secondRate: 0, groups: ['건강'] },
       { match: '무해지', kind: '종신', label: '무해지형 종신보험', rate: 250, secondRate: 100, groups: ['보장성'] },
+      /* (간편) THE채우는335간편고지종신보험 — 저해지형이지만 10년납 2차년이 150%(일반형 650%) */
+      { match: '채우는335|335간편', kind: '종신', label: '저해지형 종신(간편)', rate: 300, secondRate: 150, groups: ['보장성'] },
       { match: '저해지', kind: '종신', label: '저해지형 종신보험', rate: 300, rateByTerm: { 7: 350 }, secondRate: 150, secondRateByTerm: { 10: 650 }, groups: ['보장성'] }
     ],
 

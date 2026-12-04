@@ -11,6 +11,7 @@
     short: 'KB라이프',
     category: '생명보험',
     color: '#F2B705',
+    aliases: ['KB라이프', 'KB라이프생명', 'KB생명'],
     source: '2026년 11월 KB라이프 연동 시책 (공지 p.49~51)',
 
     cap: { default: 0, note: '공지에 계약당 한도 없음(설계사 본인계약·GA 계약자 신계약·일시납 제외)' },
