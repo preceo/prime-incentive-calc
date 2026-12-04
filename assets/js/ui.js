@@ -173,6 +173,21 @@
     }).join('');
   }
 
+  function shortIns(n) {
+    return String(n).replace('KB손해보험', 'KB손해').replace('메리츠화재', '메리츠').replace('라이나생명', '라이나');
+  }
+  function shortProg(n) {
+    return String(n)
+      .replace(/\s*시상.*$/, '')
+      .replace('보장성 인보험 주차합산', '보장성 주차')
+      .replace('보장성 인보험 가동', '가동')
+      .replace('주력상품 주차합산', '주력 주차')
+      .replace('주력보종 합산', '주력보종')
+      .replace('설계사 건강보험 구간 합산', '건강보험 구간')
+      .replace(/^KB멤버스.*$/, 'KB멤버스')
+      .replace(/^MC Plus.*$/, 'MC Plus');
+  }
+
   function renderDashboard() {
     var agents = state.result.agents;
     var max = Math.max.apply(null, agents.map(function (a) { return a.total; }).concat([1]));
@@ -181,7 +196,7 @@
       var hint = '';
       if (a.gaps.length) {
         var g = a.gaps[0];
-        hint = '<div class="ac-hint">' + esc(g.insurer) + ' ' + esc(g.program) +
+        hint = '<div class="ac-hint">' + esc(shortIns(g.insurer)) + ' ' + esc(shortProg(g.program)) +
           ' <b>' + man(g.gap) + '</b> 더 → <b>+' + man(g.addAmount) + '</b>' +
           (g.pending ? ' <span style="font-weight:600">(조건부)</span>' : '') + '</div>';
       } else {
@@ -195,8 +210,8 @@
         '<div class="ac-top"><div class="avatar">' + esc(a.name.charAt(0)) + '</div>' +
         '<div><div class="ac-name">' + esc(a.name) + '</div>' +
         '<div class="ac-meta">인정 ' + a.contracts.filter(function (c) { return c.eligible; }).length + '건 · ' + won(a.premium) + '</div></div></div>' +
-        '<div class="ac-money"><div><div class="lab">합계</div><div class="amt">' + won(a.total) + '</div></div>' +
-        '<div class="amt small">익월 ' + fmt(a.first) + '</div></div>' +
+        '<div class="ac-money"><div class="lab">합계</div><div class="amt">' + won(a.total) + '</div></div>' +
+        '<div class="ac-sub">익월 ' + fmt(a.first) + ' · 2차년 ' + fmt(a.second) + '</div>' +
         '<div class="ac-bar"><i class="f" style="width:' + fw + '%"></i><i class="s" style="width:' + sw + '%"></i></div>' +
         hint + '</div>';
     }).join('');
