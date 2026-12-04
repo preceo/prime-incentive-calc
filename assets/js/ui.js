@@ -691,7 +691,7 @@
       '<p>보험사 규칙은 <code>assets/js/rules/*.js</code> 파일 하나에 <b>데이터만</b> 담겨 있습니다. 계산 엔진(<code>engine.js</code>)은 모든 보험사에 공통이라, 새 보험사는 파일 하나를 복사해 값만 바꾸면 됩니다.</p>' +
       '<pre>{\n  id: \'samsung-fire\',\n  name: \'삼성화재\',\n  products: [ { match: \'펫|냥냥\', label: \'펫보험\', rate: 300, kind: \'펫\' } ],\n  programs: [\n    { id:\'fy\', type:\'rate\', payout:\'first\', name:\'익월 시상\' },\n    { id:\'gadong\', type:\'bracket\', payout:\'second\', basket:[\'보장성\'],\n      periods:[{ key:\'1-8\', label:\'1~8일\', brackets:[[10,20],[20,40]] }] }\n  ]\n}</pre>' +
       '<p><b>추가 순서</b> · ① <code>rules/</code>에 파일 복사 → 값 수정 ② <code>index.html</code>에 <code>&lt;script&gt;</code> 한 줄 추가 ③ 커밋·배포. 시상공지 PDF에서 표만 읽어 옮기면 됩니다.</p>' +
-      '<p><b>지원 형식</b> · <code>type:\'rate\'</code>(시상률 곱셈), <code>type:\'bracket\'</code>(구간 합산), <code>periods</code>(1~8일/9~15일), <code>prevMonth</code>(전월 연속가동), <code>requiresMonths</code>(3개월 연속 조건부), <code>cap</code>(계약당 한도), <code>excludeTerm</code>(특정 납기 제외), <code>rateUnder10</code>(10년 미만 별도 시율).</p>' +
+      '<p><b>지원 형식</b> · <code>type:\'rate\'</code>(시상률 곱셈), <code>type:\'bracket\'</code>(구간 합산), <code>periods</code>(1~8일/9~15일), <code>prevMonth</code>(전월 연속가동), <code>requiresMonths</code>(3개월 연속 조건부), <code>cap</code>(계약당 한도), <code>excludeTerm</code>(특정 납기 제외), <code>rateUnder10</code>(10년 미만 별도 시율), <code>cap</code>(상품별 계약당 한도), <code>groupsByTerm</code>(납기별 실적 구간 제외), <code>excludeTermPremium</code>(보험료·납기 조건 제외).</p>' +
       '</div>';
 
     h += '<div class="rule-card"><h3>📤 이번 계산 결과 JSON</h3><p style="font-size:12px;color:var(--ink-3);margin:6px 0 10px">다른 프로그램에서 재확인하거나 보관할 때 사용하세요. 계약자·피보험자 이름은 포함되지 않습니다.</p>' +
