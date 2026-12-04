@@ -119,7 +119,7 @@ input,select{font-family:inherit;font-size:16px}
 .segmented button.on{background:#fff;color:var(--brand-deep);box-shadow:0 1px 3px rgba(16,42,67,.10)}
 
 /* ---------- team ---------- */
-.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:12px}
 .agent-card{background:#fff;border-radius:15px;padding:16px;box-shadow:var(--shadow);border:1px solid rgba(227,233,240,.9);cursor:pointer;transition:.15s}
 .agent-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(16,42,67,.10)}
 .ac-top{display:flex;align-items:center;gap:9px}

@@ -361,9 +361,11 @@
           if (requires && requires.length) {
             block.pending.push({
               program: prog.name, type: 'months',
+              amount: amount2,
               text: requires.join('·') + ' 실적이 모두 필요 — 이번 달 기준 ' +
                 (amount2 > 0 ? Math.round(amount2).toLocaleString('ko-KR') + '원 조건부' : '구간 미달')
             });
+            block.secondPending = (block.secondPending || 0) + amount2;
           } else {
             block.second += amount2;
           }

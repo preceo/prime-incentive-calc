@@ -319,12 +319,14 @@
 
     /* 2차년 */
     var second = block.programs.filter(function (p) { return p.payout === 'second'; });
-    if (second.length) {
+    if (second.length && okCnt > 0) {
       h += '<div class="sec-title" style="margin-top:16px">2차년 시상 (예상) <span class="pill">13회차 유지</span></div>';
       second.forEach(function (p) {
         h += renderProgram(p, block);
       });
-      h += '<div class="sum-row"><span class="k">2차년 합계</span><span class="v">' + won(block.second) + '</span></div>';
+      h += '<div class="sum-row"><span class="k">2차년 합계</span><span class="v">' + won(block.second) +
+        (block.secondPending ? '<span style="font-size:11px;font-weight:700;color:var(--gold);margin-left:6px">+ 조건부 ' + man(block.secondPending) + '</span>' : '') +
+        '</span></div>';
     } else {
       h += '<div class="sum-row" style="margin-top:14px"><span class="k">2차년 시상</span><span class="v">' + won(0) + '</span></div>';
     }
