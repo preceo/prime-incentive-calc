@@ -25,6 +25,8 @@
   }
   function won(n) { return fmt(n) + '원'; }
   function man(n) {
+    n = Number(n) || 0;
+    if (n === 0) return '0원';
     var v = n / 10000;
     return (Math.round(v * 10) / 10).toLocaleString('ko-KR') + '만원';
   }
@@ -222,7 +224,7 @@
   }
 
   function selfCount() {
-    return state.result.contracts.filter(function (c) { return c.selfSuspect; }).length;
+    return state.result.contracts.filter(function (c) { return c.selfSuspect && c.insRule; }).length;
   }
 
   function renderAgentTabs() {
@@ -365,7 +367,7 @@
         tip = '<div class="brk-tip wait">첫 구간까지 ' + man(row.gap) + ' 남음</div>';
       }
       h += '<div class="brk-item ' + (row.amount > 0 ? 'hit' : 'miss') + '">' +
-        '<div class="brk-top"><span class="nm">' + esc(p.name) + '</span>' +
+        '<div class="brk-top">' +
         (row.label ? '<span class="per">' + esc(row.label) + '</span>' : '') +
         '<span class="cur">' + won(row.premium) + '</span></div>' +
         '<div class="brk-money"><span class="have">' + man(row.amount) + '</span>' +
@@ -380,7 +382,7 @@
     var key = block.id + ':' + p.id;
     var val = state.prev[key];
     var h = '<div class="brk-item ' + (row.amount > 0 ? 'hit' : 'miss') + '">' +
-      '<div class="brk-top"><span class="nm">' + esc(p.name) + '</span><span class="per">연속가동</span>' +
+      '<div class="brk-top"><span class="per">연속가동</span>' +
       '<span class="cur">' + (row.currentOk ? '이번 달 1~15일 ' + man(row.premium) + ' ✓' : man(row.premium) + ' / ' + man(row.currentMin) + ' 필요') + '</span></div>';
     if (!row.currentOk) {
       h += '<div class="brk-tip wait">이번 달 1~15일 실적이 ' + man(row.currentMin) + '에 못 미쳐 연속가동 대상이 아닙니다.</div>';
@@ -519,8 +521,10 @@
       '<li>인정 실적 = 계약 중 <b>정상</b>이면서 상품·납기·본인계약 기준을 통과한 계약의 납입보험료(계약당 한도 적용)</li>' +
       '<li>익월 시상 = 인정 보험료 × 상품별 시상률 (라이나·KB라이프는 상품별, KB손해·메리츠는 보장성 200%·펫 300%)</li>' +
       '<li>2차년 시상 = 13회차 유지 조건의 구간 합산 시상(1~8일 / 9~15일 / 월간)과 상품별 2차년 시상률의 합</li>' +
+      '<li>같은 기간의 <b>가동(주차합산)</b>과 <b>주력보종</b> 시상은 공지상 별개 프로그램이라 각각 계산했습니다(중복 아님)</li>' +
       '<li>1~8일·9~15일 구간은 <b>계약일자</b> 기준이며, 16일 이후 계약은 주차 구간 시상에 포함되지 않습니다</li>' +
       '<li>본인계약 의심 = 계약자·피보험자 마스킹 이름이 담당자 이름과 같은 형태(예: 부*형 ↔ 부계형)</li>' +
+      '<li>시상공지 PDF 원문은 사내 자료라 저장소에 올리지 않았고, 계산에 필요한 표만 규칙 파일로 옮겨 담았습니다</li>' +
       '</ul></div>';
 
     $('#rulesBody').innerHTML = h;
