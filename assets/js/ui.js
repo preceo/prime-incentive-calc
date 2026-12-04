@@ -173,6 +173,13 @@
     }).join('');
   }
 
+  function manShort(n) {
+    n = Number(n) || 0;
+    if (n === 0) return '0';
+    var v = n / 10000;
+    return (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('ko-KR') + '만';
+  }
+
   function shortIns(n) {
     return String(n).replace('KB손해보험', 'KB손해').replace('메리츠화재', '메리츠').replace('라이나생명', '라이나');
   }
@@ -211,7 +218,7 @@
         '<div><div class="ac-name">' + esc(a.name) + '</div>' +
         '<div class="ac-meta">인정 ' + a.contracts.filter(function (c) { return c.eligible; }).length + '건 · ' + won(a.premium) + '</div></div></div>' +
         '<div class="ac-money"><div class="lab">합계</div><div class="amt">' + won(a.total) + '</div></div>' +
-        '<div class="ac-sub">익월 ' + fmt(a.first) + ' · 2차년 ' + fmt(a.second) + '</div>' +
+        '<div class="ac-sub">익월 ' + manShort(a.first) + ' · 2차년 ' + manShort(a.second) + '</div>' +
         '<div class="ac-bar"><i class="f" style="width:' + fw + '%"></i><i class="s" style="width:' + sw + '%"></i></div>' +
         hint + '</div>';
     }).join('');
@@ -387,8 +394,8 @@
         '<div class="brk-top">' +
         (row.label ? '<span class="per">' + esc(row.label) + '</span>' : '') +
         '<span class="cur">' + won(row.premium) + '</span></div>' +
-        '<div class="brk-money"><span class="have">' + man(row.amount) + '</span>' +
-        (row.next ? '<span class="next">다음 구간 ' + man(row.next[0] * unit) + ' → ' + man(row.next[1] * unit) + '</span>' : '<span class="next">최고 구간</span>') +
+        '<div class="brk-money"><span class="have' + (row.amount > 0 ? '' : ' zero') + '">' + (row.amount > 0 ? man(row.amount) : '미달') + '</span>' +
+        (row.next ? '<span class="next">다음 ' + man(row.next[0] * unit) + ' → +' + man(row.next[1] * unit - (row.achieved ? row.achieved[1] * unit : 0)) + '</span>' : '<span class="next">최고 구간</span>') +
         '</div><div class="brk-bar"><i style="width:' + pct + '%"></i></div>' + tip + '</div>';
     });
     h += '</div>';

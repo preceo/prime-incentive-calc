@@ -185,6 +185,7 @@ input,select{font-family:inherit;font-size:16px}
 .brk-top .cur{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;font-size:12.5px}
 .brk-money{display:flex;align-items:baseline;gap:8px;margin-top:7px}
 .brk-money .have{font-size:18px;font-weight:900;letter-spacing:-.02em}
+.brk-money .have.zero{font-size:14px;font-weight:800;color:#9FB0BD;letter-spacing:0}
 .brk-money .next{font-size:12px;color:var(--ink-3);font-weight:700}
 .brk-bar{height:7px;border-radius:99px;background:#EDF1F6;margin-top:8px;overflow:hidden}
 .brk-bar i{display:block;height:100%;background:linear-gradient(90deg,#0E7490,#38A9C4);border-radius:99px}
