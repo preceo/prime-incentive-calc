@@ -395,7 +395,7 @@
         '<div class="brk-top">' +
         (row.label ? '<span class="per">' + esc(row.label) + '</span>' : '') +
         '<span class="cur">' + won(row.premium) + '</span></div>' +
-        '<div class="brk-money"><span class="have' + (row.amount > 0 ? '' : ' zero') + '">' + (row.amount > 0 ? man(row.amount) : '미달') + '</span>' +
+        '<div class="brk-money"><span class="have' + (row.amount > 0 ? '' : ' zero') + '">' + (row.amount > 0 ? man(row.amount) : '미달·') + '</span>' +
         (row.next ? '<span class="next">다음 ' + man(row.next[0] * unit) + ' → +' + man(row.next[1] * unit - (row.achieved ? row.achieved[1] * unit : 0)) + '</span>' : '<span class="next">최고 구간</span>') +
         '</div><div class="brk-bar"><i style="width:' + pct + '%"></i></div>' + tip + '</div>';
     });
