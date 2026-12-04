@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E7490">
+<title>프라임에셋 시책 계산기</title>
+<meta name="description" content="계약조회 엑셀을 올리면 KB손해·메리츠화재·KB라이프·라이나생명 시책을 브라우저에서 바로 계산합니다.">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="logo">
+      <span class="logo-mark">₩</span>
+      <span>프라임에셋 시책 계산기<small>PRIME ASSET · INCENTIVE CALCULATOR</small></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="lockbadge">🔒 브라우저 내 처리</span>
+  </div>
+</header>
+
+<!-- ============ 업로드 화면 ============ -->
+<main id="screen-upload" class="wrap">
+  <div class="hero">
+    <div class="hero-badge">2026년 11월 시책 · 4개사 1차 테스트</div>
+    <h1>계약조회 엑셀만 올리면<br>팀원별 시책이 바로 계산됩니다</h1>
+    <p>KB손해 · 메리츠화재 · KB라이프 · 라이나생명<br>인정 실적부터 “얼마 더 채우면 얼마”까지 한 번에.</p>
+  </div>
+
+  <div class="card upload-card">
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+      <div class="dz-icon">📊</div>
+      <div class="dz-title">계약조회(장기) 엑셀 파일</div>
+      <div class="dz-sub">비밀번호가 걸린 파일도 그대로 올리세요 · 탭해서 선택</div>
+      <div class="dz-file hidden" id="fileName"></div>
+    </label>
+
+    <div class="field">
+      <label for="pw">파일 비밀번호 <span style="font-weight:600;color:var(--ink-3)">(암호화되지 않은 파일은 비워두세요)</span></label>
+      <div class="pw-row">
+        <input type="password" id="pw" placeholder="파일 비밀번호" autocomplete="off" inputmode="numeric">
+        <button class="pw-toggle" id="pwToggle" type="button">보기</button>
+      </div>
+    </div>
+
+    <div class="privacy-note">🔒 파일과 비밀번호는 <b>이 브라우저 안에서만</b> 복호화·계산됩니다. 서버로 전송되거나 저장되지 않습니다.</div>
+
+    <button class="btn-primary" id="analyzeBtn" type="button">시책 계산하기</button>
+    <div class="status" id="uploadStatus"></div>
+  </div>
+
+  <div class="how"><span>1 엑셀 선택</span><span>2 비밀번호 입력</span><span>3 팀원별 시책 확인</span></div>
+  <p class="upload-foot">계산 기준: 2026년 11월 프라임에셋 월간 시책안 (사내 공지)<br>시책 규정은 회사·월별로 달라지며, 최종 지급액은 본사 확정 기준입니다.</p>
+</main>
+
+<!-- ============ 결과 화면 ============ -->
+<main id="screen-main" class="wrap hidden">
+  <div class="monthbar">
+    <span class="chip" id="monthChip">2026년 11월</span>
+    <span class="filemeta" id="fileMeta"></span>
+    <div class="spacer"></div>
+    <button class="btn-ghost" id="reloadBtn" type="button">다른 파일</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <nav class="segmented" id="mainTabs">
+    <button data-tab="dash" class="on">대시보드</button>
+    <button data-tab="agent">팀원별</button>
+    <button data-tab="rules">시책 기준</button>
+    <button data-tab="dev">룰 · 확장</button>
+  </nav>
+
+  <section id="tab-dash">
+    <div class="team-grid" id="teamGrid"></div>
+    <div class="legend">
+      <span><i style="background:#0E7490"></i>익월 시상(확정)</span>
+      <span><i style="background:#F0B45F"></i>2차년 시상(13회차 유지 조건)</span>
+    </div>
+    <div class="calc-note" id="dashNote"></div>
+  </section>
+
+  <section id="tab-agent" class="hidden">
+    <div class="agent-tabs" id="agentTabs"></div>
+    <div id="agentDetail"></div>
+  </section>
+
+  <section id="tab-rules" class="hidden">
+    <div id="rulesBody"></div>
+  </section>
+
+  <section id="tab-dev" class="hidden">
+    <div id="devBody"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/js/vendor/cfb.min.js"></script>
+<script src="assets/js/vendor/crypto-js.min.js"></script>
+<script src="assets/js/vendor/xlsx.full.min.js"></script>
+<script src="assets/js/rules/kb-sonhae.js"></script>
+<script src="assets/js/rules/meritz.js"></script>
+<script src="assets/js/rules/kb-life.js"></script>
+<script src="assets/js/rules/lina-life.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/crypto.js"></script>
+<script src="assets/js/ui.js"></script>
+</body>
+</html>
