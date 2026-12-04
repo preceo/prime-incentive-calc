@@ -314,6 +314,7 @@
 
   function renderInsurerBlock(a, block) {
     var rule = block.rule;
+    block.agentName = a.name;
     var okCnt = block.contracts.filter(function (c) { return c.eligible; }).length;
     var noCnt = block.contracts.length - okCnt;
     var h = '';
@@ -347,7 +348,7 @@
         h += renderProgram(p, block);
       });
       h += '<div class="sum-row"><span class="k">2차년 합계</span><span class="v">' + won(block.second) +
-        (block.secondPending ? '<span style="font-size:11px;font-weight:700;color:var(--gold);margin-left:6px">+ 조건부 ' + man(block.secondPending) + '</span>' : '') +
+        (block.secondPending ? ' <span style="font-size:11px;font-weight:700;color:var(--gold);margin-left:4px">+ 조건부 ' + man(block.secondPending) + '</span>' : '') +
         '</span></div>';
     } else {
       h += '<div class="sum-row" style="margin-top:14px"><span class="k">2차년 시상</span><span class="v">' + won(0) + '</span></div>';
@@ -403,7 +404,7 @@
   }
 
   function renderCont(p, row, block) {
-    var key = block.id + ':' + p.id;
+    var key = block.agentName + ':' + block.id + ':' + p.id;
     var val = state.prev[key];
     var h = '<div class="brk-item ' + (row.amount > 0 ? 'hit' : 'miss') + '">' +
       '<div class="brk-top"><span class="per">연속가동</span>' +
@@ -530,7 +531,7 @@
             h += '<div style="font-size:12px;font-weight:800;color:var(--ink-2);margin:10px 0 2px">' + esc(p.name) +
               (per.label ? ' · ' + esc(per.label) : '') + '</div>';
             h += '<div style="overflow-x:auto"><table class="tbl"><tr><th>기준</th>' + br.map(function (b) { return '<th>' + b[0] + '만↑</th>'; }).join('') + '</tr>' +
-              '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1] + '만원</td>'; }).join('') + '</tr></table></div>';
+              '<tr><td>시상금</td>' + br.map(function (b) { return '<td>' + b[1].toLocaleString('ko-KR') + '만원</td>'; }).join('') + '</tr></table></div>';
           });
         });
       }

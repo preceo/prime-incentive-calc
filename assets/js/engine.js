@@ -316,7 +316,7 @@
                 if (c.bucket === '1-8' || c.bucket === '9-15') firstHalf += c.countedPremium;
               });
               var need = (prog.prevMonth && prog.prevMonth.currentMin ? prog.prevMonth.currentMin : 0) * (prog.unit || 10000);
-              var prevVal = prev[id + ':' + prog.id];
+              var prevVal = prev[a.name + ':' + id + ':' + prog.id];
               var resCont = {
                 key: 'cont', label: '연속가동', premium: firstHalf, currentMin: need,
                 currentOk: firstHalf >= need && need > 0,
