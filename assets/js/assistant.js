@@ -362,7 +362,8 @@
           if (p.dl) rows.push({ c: c, p: p });
         });
       });
-      rows.sort(function (a, b) { return a.p.dl.localeCompare(b.p.dl); });
+      var dm = function (x) { var a = x.p.dl.split('/'); return Number(a[0]) * 100 + Number(a[1] || 0); };
+      rows.sort(function (a, b) { return dm(a) - dm(b) || a.c.short.localeCompare(b.c.short); });
       var html = '<div class="card"><div class="card-h"><b>12월 주차·연계 마감 일정</b></div>';
       var cur = '';
       rows.forEach(function (r) {
