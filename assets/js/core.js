@@ -44,6 +44,18 @@
     return null;
   }
 
+  /* 상품군(basket) 판정 — '보장성'은 인보험 전체(실손·재물·단체·펫·연금·저축 제외) */
+  var NOT_BOJANG = ['실손', '재물', '단체', '펫', '연금', '저축', '기타'];
+  function inBasket(p, kind) {
+    if (!p.basket || !p.basket.length) return true;
+    for (var i = 0; i < p.basket.length; i++) {
+      var b = p.basket[i];
+      if (b === kind) return true;
+      if (b === '보장성' && NOT_BOJANG.indexOf(kind) < 0) return true;
+    }
+    return false;
+  }
+
   function capFor(company, line, premium) {
     var cap = company.cap || {};
     var limit = cap.def || 0;
@@ -107,12 +119,11 @@
 
     var counted = cap.capped;
     var man = counted / MAN;
-    function inBasket(p) { return !p.basket || p.basket.indexOf(line.k) >= 0; }
 
     (company.progs || []).forEach(function (p) {
       var out = { id: p.id || p.n, name: p.n, kind: t2(p.t), deadline: p.dl || '', note: p.note || '', cond: p.cond || '', amount: 0, status: 'none' };
       if (p.t === 'week') {
-        if (!inBasket(p)) { return; }
+        if (!inBasket(p, line.k)) { return; }
         if (day && (day < p.day[0] || day > p.day[1])) { out.status = 'out'; out.reason = '계약일이 ' + p.day[0] + '~' + p.day[1] + '일 구간이 아닙니다'; }
         else {
           var br = (p.double && input.doubled) ? p.double.br : p.br;
@@ -120,11 +131,11 @@
           fillBracket(out, man, br);
         }
       } else if (p.t === 'month' || p.t === 'special') {
-        if (!inBasket(p)) { return; }
+        if (!inBasket(p, line.k)) { return; }
         var br2 = (p.alt && input.altOn) ? p.alt.br : p.br;
         out.base = br2; out.value = counted; fillBracket(out, man, br2);
       } else if (p.t === 'link') {
-        if (!inBasket(p)) { return; }
+        if (!inBasket(p, line.k)) { return; }
         var key = p.id || p.n;
         var pv = prev[key];
         out.needPrev = p.prev || null;
@@ -140,7 +151,7 @@
         var useVal = p.combine === 'sum' ? (curVal + out.prevValue) : curVal;
         out.value = useVal; out.base = p.br; fillBracket(out, useVal, p.br);
       } else if (p.t === 'months') {
-        if (!inBasket(p)) { return; }
+        if (!inBasket(p, line.k)) { return; }
         var mv = months[p.id || p.n];
         out.needMonths = p.months || [];
         if (!mv || mv.length < (p.months || []).length) { out.status = 'need'; return; }
@@ -151,7 +162,7 @@
         fillBracket(out, minv, p.br);
         if (out.status === 'ok' && p.reward) out.reward = p.reward + ' ' + (bracketOf(minv, p.br) ? bracketOf(minv, p.br)[1] : 0);
       } else if (p.t === 'trip') {
-        if (!inBasket(p)) { return; }
+        if (!inBasket(p, line.k)) { return; }
         var tv = months[p.id || p.n];
         out.needMonths = p.months || [];
         if (!tv || tv.length < (p.months || []).length) { out.status = 'need'; return; }
@@ -235,7 +246,7 @@
         var v = 0, idx;
         if (p.t === 'week' || p.t === 'month' || p.t === 'special') {
           cell.counted.forEach(function (rec) {
-            if (p.basket && p.basket.indexOf(rec.line.k) < 0) return;
+            if (!inBasket(p, rec.line.k)) return;
             if (p.t === 'week' && !(rec.day >= p.day[0] && rec.day <= p.day[1])) return;
             v += rec.counted;
           });
@@ -267,6 +278,7 @@
     evaluate: evaluate,
     evaluateRows: evaluateRows,
     bracketOf: bracketOf,
+    inBasket: inBasket,
     nextOf: nextOf,
     won: won
   };

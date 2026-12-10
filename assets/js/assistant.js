@@ -116,7 +116,7 @@
     var company = state.company;
     var progs = (company.progs || []).filter(function (p) {
       if (p.t !== 'link' && p.t !== 'months' && p.t !== 'trip') return false;
-      if (p.basket && p.basket.indexOf(state.line.k) < 0) return false;
+      if (!C.inBasket(p, state.line.k)) return false;
       return true;
     });
     state.queue = progs.slice();
