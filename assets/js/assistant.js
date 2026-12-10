@@ -247,6 +247,7 @@
     if (value.indexOf('V:') === 0) { setPrev(Number(value.slice(2))); return; }
     if (value.indexOf('CUR:') === 0) { setCur(Number(value.slice(4))); return; }
     if (value.indexOf('M:') === 0) { setMonth(Number(value.slice(2))); return; }
+    if (state.step === 'company' || state.step === 'done') { chooseCompany(value); }
   }
 
   function askProductAgain() {
