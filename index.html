@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#0d1b2a">
 <title>팀장님 돈 많이 버세요 — 2026년 12월 시책 비서</title>
-<link rel="stylesheet" href="assets/css/boss.css?v=20261210c">
+<link rel="stylesheet" href="assets/css/boss.css?v=20261211a">
 </head>
 <body>
 
@@ -53,17 +53,32 @@
     <!-- 엑셀 계산기 -->
     <section id="tab-calc" class="pane">
       <div class="calcbox">
-        <h2>계약조회 엑셀 → 팀원별 시상금</h2>
-        <p class="sub">2026년 12월 시책안(91쪽) 기준입니다. 파일은 브라우저 안에서만 열리고 서버로 가지 않습니다.</p>
-        <label class="filebtn">
-          <input type="file" id="xlsxFile" accept=".xlsx,.xls">
-          <span>📄 계약조회(장기) 엑셀 선택</span>
-        </label>
-        <p class="note">필요한 열: 담당자 · 보험사 · 상품명 · 계약일자 · 상태 · 납기 · 납입보험료</p>
+        <h2>계약조회 엑셀 · 이미지 → 팀원별 시상금</h2>
+        <p class="sub">2026년 12월 시책안(91쪽) 기준입니다. 파일은 브라우저 안에서만 열리고 서버로 가지 않습니다(저장도 이 브라우저에만).</p>
+        <div class="droprow">
+          <label class="filebtn">
+            <input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv">
+            <span>📄 엑셀 올리기</span>
+          </label>
+          <label class="filebtn">
+            <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/*">
+            <span>🖼 이미지 올리기</span>
+          </label>
+        </div>
+        <div class="pwwrap">
+          <label for="filePw">파일 비밀번호 <span class="hintish">(암호 걸린 엑셀만 · 없으면 비워두세요)</span></label>
+          <input type="password" id="filePw" placeholder="파일 비밀번호" autocomplete="off">
+        </div>
+        <p class="note">필요한 열: 담당자 · 보험사 · 상품명 · 계약일자 · 납입보험료<br>
+          증권번호·상태·납기가 있으면 <b>중복 제거·제외 판정</b>이 정확해집니다. 계약일자로 월을 나눠 같은 달끼리 계속 누적합니다.</p>
+        <p class="status" id="calcStatus"></p>
       </div>
+      <div id="imgBox" class="calcbox" hidden></div>
+      <div id="monthBar" class="monthbar"></div>
       <div id="calcOut" class="calcOut"></div>
+      <div id="quickBox" class="calcbox" hidden></div>
       <div class="calcbox small">
-        <p class="sub">11월 기준으로 계산하시려면 <a href="calc.html">11월 계산기</a>를 열어 주세요. (기존 화면 그대로)</p>
+        <p class="sub">11월 기준으로 계산하시려면 <a href="calc.html">11월 계산기</a>를 열어 주세요. (기존 화면 그대로 · 암호 걸린 엑셀 지원)</p>
       </div>
     </section>
 
@@ -74,14 +89,18 @@
   </main>
 </div>
 
-<script src="assets/js/vendor/xlsx.full.min.js?v=20261210c"></script>
-<script src="assets/js/data/sonhae.js?v=20261210c"></script>
-<script src="assets/js/data/life1.js?v=20261210c"></script>
-<script src="assets/js/data/life2.js?v=20261210c"></script>
-<script src="assets/js/core.js?v=20261210c"></script>
-<script src="assets/js/assistant.js?v=20261210c"></script>
-<script src="assets/js/calc.js?v=20261210c"></script>
-<script src="assets/js/guide.js?v=20261210c"></script>
+<script src="assets/js/vendor/xlsx.full.min.js?v=20261211a"></script>
+<script src="assets/js/vendor/cfb.min.js?v=20261211a"></script>
+<script src="assets/js/vendor/crypto-js.min.js?v=20261211a"></script>
+<script src="assets/js/data/sonhae.js?v=20261211a"></script>
+<script src="assets/js/data/life1.js?v=20261211a"></script>
+<script src="assets/js/data/life2.js?v=20261211a"></script>
+<script src="assets/js/core.js?v=20261211a"></script>
+<script src="assets/js/store.js?v=20261211a"></script>
+<script src="assets/js/crypto.js?v=20261211a"></script>
+<script src="assets/js/assistant.js?v=20261211a"></script>
+<script src="assets/js/calc.js?v=20261211a"></script>
+<script src="assets/js/guide.js?v=20261211a"></script>
 <script>
 /* 잠금 — 비밀번호 해시 비교 (SHA-256) */
 (function () {

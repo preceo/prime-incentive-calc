@@ -132,6 +132,7 @@
         }
       } else if (p.t === 'month' || p.t === 'special') {
         if (!inBasket(p, line.k)) { return; }
+        if (p.need) { out.status = 'need'; out.reason = p.need; return; }
         var br2 = (p.alt && input.altOn) ? p.alt.br : p.br;
         out.base = br2; out.value = counted; fillBracket(out, man, br2);
       } else if (p.t === 'link') {
@@ -244,6 +245,10 @@
       cell.progList = [];
       (cell.company.progs || []).forEach(function (p) {
         var v = 0, idx;
+        if (p.need) {
+          cell.progList.push({ name: p.n, kind: t2(p.t), value: 0, amount: 0, pending: true, note: p.need, deadline: p.dl || '', cond: p.cond || '' });
+          return;
+        }
         if (p.t === 'week' || p.t === 'month' || p.t === 'special') {
           cell.counted.forEach(function (rec) {
             if (!inBasket(p, rec.line.k)) return;
