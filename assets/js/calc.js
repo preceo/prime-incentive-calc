@@ -155,7 +155,7 @@
     h += '<div class="k"><span>계약</span><b>' + t.rows + '건</b><small>' + (excludedNote || '') + '</small></div>';
     h += '<div class="k"><span>인정 보험료</span><b>' + C.won(t.premium) + '</b><small>월납 합계</small></div>';
     h += '<div class="k"><span>익월(초년도)</span><b>' + C.won(t.fy) + '</b><small>원</small></div>';
-    h += '<div class="k"><span>2차년·구간</span><b>' + C.won(t.prog) + '</b><small>13회 유지 조건 포함</small></div>';
+    h += '<div class="k"><span>구간·연속 시상</span><b>' + C.won(t.prog) + '</b><small>13회 유지 조건</small></div>';
     h += '<div class="k hl"><span>합계</span><b>' + C.won(t.total) + '</b><small>원</small></div>';
     h += '</div>';
     return h;
@@ -194,6 +194,7 @@
   }
 
   var NOTE = '<p class="note">· 연계(지난 구간 실적 필요)·3개월 연속 시상은 엑셀만으로 판정할 수 없어 합계에서 빠져 있습니다. 한 건씩 계산은 💬 시책 비서에서.<br>'
+    + '· 상품별 2차년 시상률(예: KB라이프 딱좋은 2차년 250%)은 회사별 표가 따로 필요해 합계에 넣지 않았습니다 — 위 숫자는 <b>익월 + 구간 프로그램</b> 기준입니다.<br>'
     + '· 자동차·단체·재물·일반보험, 관리자(본부장·지사장) 시상은 별도 트랙이라 포함되지 않습니다.<br>'
     + '· 보장보험료 구성비(15%·50% 등)·본인계약·펫 재가입 등 엑셀에 없는 조건은 확인되지 않습니다.</p>';
 
